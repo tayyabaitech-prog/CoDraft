@@ -1,5 +1,5 @@
 import { EditorContent, useEditor } from '@tiptap/react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAutosave } from '../hooks/useAutosave'
@@ -7,9 +7,11 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import { useSaveBeforeLeaving } from '../hooks/useSaveBeforeLeaving'
 import { editorExtensions } from '../lib/editorExtensions'
 import type { DocumentDetail } from '../types'
+import { Button } from './Button'
 import { LeaveDialog } from './LeaveDialog'
 import { RoleBadge } from './RoleBadge'
 import { SaveIndicator } from './SaveIndicator'
+import { ShareDialog } from './ShareDialog'
 import { TitleField } from './TitleField'
 import { Toolbar } from './Toolbar'
 
@@ -17,6 +19,7 @@ export function DocumentEditor({ document }: { document: DocumentDetail }) {
   const canEdit = document.my_role !== 'viewer'
   const [title, setTitle] = useState(document.title)
   const { state: saveState, saverRef } = useAutosave(document.id, document.version)
+  const [sharing, setSharing] = useState(false)
   const leaving = useSaveBeforeLeaving(saverRef)
   usePageTitle(title)
 
@@ -65,6 +68,12 @@ export function DocumentEditor({ document }: { document: DocumentDetail }) {
             {canEdit && <SaveIndicator state={saveState} />}
             <RoleBadge role={document.my_role} />
           </div>
+          {document.my_role === 'owner' && (
+            <Button onClick={() => setSharing(true)}>
+              <UserPlus size={16} aria-hidden="true" />
+              Share
+            </Button>
+          )}
         </div>
         {canEdit && (
           <div className="border-t border-line px-2 py-1">
@@ -77,6 +86,7 @@ export function DocumentEditor({ document }: { document: DocumentDetail }) {
         <EditorContent editor={editor} />
       </main>
 
+      {sharing && <ShareDialog document={document} onClose={() => setSharing(false)} />}
       {leaving.mustDecide && <LeaveDialog onStay={leaving.stay} onLeave={leaving.leave} />}
     </>
   )
