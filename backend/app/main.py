@@ -3,8 +3,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.config import FRONTEND_DIST
 from app.db import engine
 from app.errors import register_error_handlers
+from app.frontend import add_frontend
 from app.routers import auth, documents, health, shares
 from app.seed import prepare_database
 
@@ -25,3 +27,6 @@ app = FastAPI(
 register_error_handlers(app)
 for module in (health, auth, documents, shares):
     app.include_router(module.router)
+# Absent in local development, where Vite serves the frontend.
+if FRONTEND_DIST.is_dir():
+    add_frontend(app, FRONTEND_DIST)

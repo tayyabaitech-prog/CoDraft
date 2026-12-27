@@ -9,11 +9,14 @@ from app.config import settings
 
 
 def build_engine(url: str) -> Engine:
+    # hide_parameters keeps document text and password hashes out of logged SQL errors.
     if url.startswith("sqlite"):
-        engine = create_engine(url)
+        engine = create_engine(url, hide_parameters=True)
         event.listen(engine, "connect", enable_sqlite_foreign_keys)
         return engine
-    return create_engine(url, pool_size=5, max_overflow=2, pool_pre_ping=True)
+    return create_engine(
+        url, pool_size=5, max_overflow=2, pool_pre_ping=True, hide_parameters=True
+    )
 
 
 def enable_sqlite_foreign_keys(connection, _record) -> None:

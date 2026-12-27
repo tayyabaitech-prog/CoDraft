@@ -1,6 +1,10 @@
+import threading
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
+
+from app.routers import shares as shares_router
 
 ROLES = ["owner", "editor", "viewer", "stranger"]
 ACTIONS = {
@@ -114,3 +118,25 @@ def test_changing_a_missing_share_is_not_found(client, users, alice, document):
     url = f"/api/documents/{document['id']}/shares/{users['bob'].id}"
     assert client.patch(url, headers=alice, json={"role": "viewer"}).status_code == 404
     assert client.delete(url, headers=alice).json()["error"]["code"] == "share_not_found"
+
+
+def test_simultaneous_shares_never_fail(client, alice, document, share, monkeypatch):
+    """Hold both requests until each has seen that no share exists yet, then let them race."""
+    find_share = shares_router.find_share
+    both_looked = threading.Barrier(2, timeout=10)
+    first_look = threading.Semaphore(2)
+
+    def find_share_together(*args):
+        found = find_share(*args)
+        if first_look.acquire(blocking=False):
+            assert found is None
+            both_looked.wait()
+        return found
+
+    monkeypatch.setattr(shares_router, "find_share", find_share_together)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(lambda _: share("bob", "editor"), range(2)))
+
+    assert [response.status_code for response in responses] == [200, 200]
+    shares = client.get(f"/api/documents/{document['id']}/shares", headers=alice).json()
+    assert [(entry["user"]["name"], entry["role"]) for entry in shares] == [("Bob", "editor")]

@@ -5,6 +5,7 @@ from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
+FRONTEND_DIST = BACKEND_DIR.parent / "frontend" / "dist"
 DEV_DATABASE_URL = f"sqlite:///{(BACKEND_DIR / 'codraft.db').as_posix()}"
 DEV_JWT_SECRET = "local-development-only-secret-do-not-deploy"
 MIN_SECRET_LENGTH = 32

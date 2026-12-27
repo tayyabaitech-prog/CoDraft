@@ -17,3 +17,12 @@ Real entries only, written during the build. Tool: Claude Code (Opus 5.6).
 - **Design choice:** a save returns the version from its own `UPDATE ... RETURNING`. Reading the row again afterwards could return somebody else's newer version, and the next autosave would then overwrite their work silently.
 - **Design choice:** Postgres cannot store NUL characters in text or JSONB, although SQLite can. Content validation rejects them so both databases behave the same.
 - **Design choice:** the editor has no links, so imported links are kept as text followed by the address.
+
+## 27 Dec 2026, Phase 2: container
+
+- **Asked:** fix the share race reported after Phase 1, check git history for secrets, commit the plan, then build and verify the production image. No push.
+- **Bug fixed:** two identical share requests at the same moment could return a 500. The new test holds both requests until each has seen that no share exists. It fails on the old code with a unique constraint error and passes on the fix.
+- **Produced:** Dockerfile, frontend serving, and tests for page refresh, unknown API paths and path traversal.
+- **Design choice:** only files listed at startup can be served, so a crafted path has nothing to escape to.
+- **Changed after own review:** SQL errors would have logged document text and password hashes, so parameters are now hidden in them. The image also defaults to production mode, so a forgotten `ENVIRONMENT` variable can't enable the development secret.
+- **Checked:** secret scan of all git history found only demo, test and development placeholders.

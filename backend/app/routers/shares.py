@@ -2,6 +2,7 @@ import uuid
 
 from fastapi import APIRouter
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from app.access import Role, require_role
@@ -38,12 +39,7 @@ def share_document(
     if recipient is None:
         raise ApiError(404, "user_not_found", f"No CoDraft user has the email {body.email}.")
 
-    share = find_share(session, document_id, recipient.id)
-    if share is None:
-        share = DocumentShare(document_id=document_id, user=recipient)
-        session.add(share)
-    share.role = body.role
-    session.commit()
+    share = save_share(session, document_id, recipient.id, body.role)
     return ShareOut.model_validate(share)
 
 
@@ -69,6 +65,25 @@ def revoke_access(
     require_role(session, document_id, user, Role.OWNER)
     session.delete(require_share(session, document_id, user_id))
     session.commit()
+
+
+def save_share(
+    session: Session, document_id: uuid.UUID, user_id: uuid.UUID, role: str
+) -> DocumentShare:
+    share = find_share(session, document_id, user_id)
+    if share is None:
+        share = DocumentShare(document_id=document_id, user_id=user_id, role=role)
+        session.add(share)
+        try:
+            session.commit()
+            return share
+        except IntegrityError:
+            # Another request shared with this person first, so update that share instead.
+            session.rollback()
+            share = require_share(session, document_id, user_id)
+    share.role = role
+    session.commit()
+    return share
 
 
 def find_share(
