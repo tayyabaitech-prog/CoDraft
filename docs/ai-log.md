@@ -43,3 +43,9 @@ Real entries only, written during the build. Tool: Claude Code (Opus 5.6).
 - **Asked:** check the deployed site against section 12 of the plan and fix what turns up.
 - **Checked:** the scripted Chrome runs were repeated against the live Railway URL, plus imports of `.txt`, `.docx` and a refused `.pdf`. The runs left some test documents in the demo accounts.
 - **Problem found:** the server sent about 750 KB of JavaScript uncompressed. Fixed with compression middleware and a test.
+
+## 27 Dec 2026, Phase 5: false conflict and documents
+
+- **Asked:** fix the false conflict described in the Phase 4 report, then write the documents.
+- **Bug fixed:** when a save reached the server but the answer was lost, the retry was reported as a conflict with the user's own save. The app now compares the stored version with what it sent. Unit tests cover our own save, different content and a later version. A Chrome run that drops the answer passes.
+- **Produced:** README, architecture, AI workflow, submission notes and screenshots.
