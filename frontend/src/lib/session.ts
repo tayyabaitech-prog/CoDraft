@@ -29,7 +29,7 @@ function update(session: Session | null): void {
   listeners.forEach((notify) => notify())
 }
 
-function subscribe(notify: () => void): () => void {
+export function subscribeToSession(notify: () => void): () => void {
   listeners.add(notify)
   return () => listeners.delete(notify)
 }
@@ -52,5 +52,5 @@ export function expireSession(token: string): void {
 }
 
 export function useSession(): Session | null {
-  return useSyncExternalStore(subscribe, getSession)
+  return useSyncExternalStore(subscribeToSession, getSession)
 }

@@ -31,3 +31,75 @@
     outline-offset: 2px;
   }
 }
+
+/* Tailwind's reset removes heading and list styles, so the document defines its own. */
+@layer components {
+  .ProseMirror {
+    @apply bg-page font-page min-h-[calc(100dvh-8rem)] px-5 py-8 text-lg leading-relaxed wrap-break-word sm:rounded-sm sm:px-20 sm:py-16 sm:shadow-sm;
+    outline: none;
+  }
+
+  .ProseMirror > :first-child {
+    margin-top: 0;
+  }
+
+  .ProseMirror h1,
+  .ProseMirror h2,
+  .ProseMirror h3 {
+    @apply leading-tight font-bold;
+  }
+
+  .ProseMirror h1 {
+    @apply mt-10 mb-4 text-4xl;
+  }
+
+  .ProseMirror h2 {
+    @apply mt-8 mb-3 text-2xl;
+  }
+
+  .ProseMirror h3 {
+    @apply mt-6 mb-2 text-xl;
+  }
+
+  .ProseMirror p {
+    @apply my-3;
+  }
+
+  .ProseMirror ul {
+    @apply my-3 list-disc pl-7;
+  }
+
+  .ProseMirror ol {
+    @apply my-3 list-decimal pl-7;
+  }
+
+  .ProseMirror li > p,
+  .ProseMirror li > ul,
+  .ProseMirror li > ol {
+    @apply my-1;
+  }
+
+  .ProseMirror[contenteditable='true'] > p:only-child:has(> .ProseMirror-trailingBreak:only-child)::before {
+    content: 'Start writing...';
+    @apply text-muted pointer-events-none float-left h-0;
+  }
+
+  .tooltip {
+    position: relative;
+  }
+
+  .tooltip::after {
+    content: attr(data-tooltip);
+    @apply bg-ink pointer-events-none absolute top-full left-1/2 z-20 mt-1.5 hidden -translate-x-1/2 rounded-sm px-2 py-1 text-xs whitespace-nowrap text-white;
+  }
+
+  .tooltip:focus-visible::after {
+    display: block;
+  }
+
+  @media (hover: hover) {
+    .tooltip:hover::after {
+      display: block;
+    }
+  }
+}

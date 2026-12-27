@@ -1,10 +1,17 @@
+import { lazy, Suspense } from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { Button } from './components/Button'
 import { ButtonLink } from './components/ButtonLink'
+import { Loading } from './components/Notice'
 import { RequireLogin } from './components/RequireLogin'
 import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
 import { MessagePage } from './pages/MessagePage'
+
+// The editor is most of the bundle, so the login page and dashboard load without it.
+const EditorPage = lazy(() =>
+  import('./pages/EditorPage').then((module) => ({ default: module.EditorPage })),
+)
 
 const router = createBrowserRouter([
   {
@@ -20,7 +27,17 @@ const router = createBrowserRouter([
       { path: '/login', element: <LoginPage /> },
       {
         element: <RequireLogin />,
-        children: [{ path: '/', element: <DashboardPage /> }],
+        children: [
+          { path: '/', element: <DashboardPage /> },
+          {
+            path: '/documents/:documentId',
+            element: (
+              <Suspense fallback={<Loading>Opening the editor...</Loading>}>
+                <EditorPage />
+              </Suspense>
+            ),
+          },
+        ],
       },
       {
         path: '*',

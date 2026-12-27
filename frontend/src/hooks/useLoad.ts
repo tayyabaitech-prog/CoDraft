@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError } from '../api'
-import { useSession } from '../lib/session'
+import { getSession, subscribeToSession } from '../lib/session'
 
 type LoadState<T> =
   | { status: 'loading' }
@@ -29,12 +29,14 @@ export function useLoad<T>(load: () => Promise<T>) {
   }, [])
 
   // Try again by itself once the user has logged back in.
-  const loggedIn = useSession()?.expired === false
   const needsLogin =
     state.status === 'error' && state.error instanceof ApiError && state.error.status === 401
   useEffect(() => {
-    if (loggedIn && needsLogin) reload()
-  }, [loggedIn, needsLogin, reload])
+    if (!needsLogin) return
+    return subscribeToSession(() => {
+      if (getSession()?.expired === false) reload()
+    })
+  }, [needsLogin, reload])
 
   return { state, reload }
 }
