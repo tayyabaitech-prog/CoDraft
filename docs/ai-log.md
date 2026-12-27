@@ -37,3 +37,9 @@ Real entries only, written during the build. Tool: Claude Code (Opus 5.6).
 - **Changed:** access problems were one state at first. They were split into "view only" and "no access" because the user can still load the latest version in the first case only.
 - **Design choice:** TipTap extensions for quotes, code, links and strikethrough are switched off, so the editor can never produce content the backend rejects.
 - **Design choice:** an expired login opens a dialog over the page instead of redirecting, so unsaved text is kept.
+
+## 27 Dec 2026, Phase 4: live site
+
+- **Asked:** check the deployed site against section 12 of the plan and fix what turns up.
+- **Checked:** the scripted Chrome runs were repeated against the live Railway URL, plus imports of `.txt`, `.docx` and a refused `.pdf`. The test documents were deleted afterwards.
+- **Problem found:** the server sent about 750 KB of JavaScript uncompressed. Fixed with compression middleware and a test.

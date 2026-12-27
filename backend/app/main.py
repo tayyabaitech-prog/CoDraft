@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from starlette.middleware.gzip import GZipMiddleware
 
 from app.config import FRONTEND_DIST
 from app.db import engine
@@ -24,6 +25,7 @@ app = FastAPI(
     openapi_url="/api/openapi.json",
     redoc_url=None,
 )
+app.add_middleware(GZipMiddleware)
 register_error_handlers(app)
 for module in (health, auth, documents, shares):
     app.include_router(module.router)

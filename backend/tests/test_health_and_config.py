@@ -50,3 +50,9 @@ def test_production_refuses_to_start_without_secrets(values):
 def test_postgres_urls_use_psycopg(scheme):
     settings = Settings(_env_file=None, database_url=f"{scheme}user:pw@host:5432/app")
     assert settings.database_url == "postgresql+psycopg://user:pw@host:5432/app"
+
+
+def test_large_responses_are_compressed(client):
+    response = client.get("/api/openapi.json", headers={"Accept-Encoding": "gzip"})
+    assert response.headers["content-encoding"] == "gzip"
+    assert response.json()["info"]["title"] == "CoDraft"
