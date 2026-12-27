@@ -1,8 +1,27 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
+from app.db import engine
 from app.errors import register_error_handlers
-from app.routers import health
+from app.routers import auth, documents, health, shares
+from app.seed import prepare_database
 
-app = FastAPI(title="CoDraft", docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    prepare_database(engine)
+    yield
+
+
+app = FastAPI(
+    title="CoDraft",
+    lifespan=lifespan,
+    docs_url="/api/docs",
+    openapi_url="/api/openapi.json",
+    redoc_url=None,
+)
 register_error_handlers(app)
-app.include_router(health.router)
+for module in (health, auth, documents, shares):
+    app.include_router(module.router)
