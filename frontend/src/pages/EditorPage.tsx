@@ -18,7 +18,7 @@ function LoadedDocument({ documentId }: { documentId: string }) {
   const load = useCallback(() => getDocument(documentId), [documentId])
   const { state, reload } = useLoad(load)
 
-  if (state.status === 'ready') return <DocumentEditor document={state.data} />
+  if (state.status === 'ready') return <DocumentEditor document={state.data} onReload={reload} />
   if (state.status === 'loading') {
     return (
       <main className="mx-auto max-w-4xl px-6">

@@ -101,7 +101,7 @@ describe('saving', () => {
 describe('problems that stop saving', () => {
   it.each([
     [409, 'conflict'],
-    [403, 'no-access'],
+    [403, 'read-only'],
     [404, 'no-access'],
   ])('stops after a %i and keeps the text', async (code, expected) => {
     const { saver, requests, status } = setUp()

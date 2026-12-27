@@ -9,6 +9,7 @@ export type SaveStatus =
   | 'rejected' // the server refused this content, tries again after the next edit
   | 'signed-out' // waits for a new login
   | 'conflict' // stopped for good
+  | 'read-only' // stopped for good
   | 'no-access' // stopped for good
 
 export interface SaveState {
@@ -108,7 +109,7 @@ export class Autosaver {
   }
 
   private isStopped(): boolean {
-    return ['conflict', 'no-access', 'signed-out'].includes(this.state.status)
+    return ['conflict', 'read-only', 'no-access', 'signed-out'].includes(this.state.status)
   }
 
   private setState(status: SaveStatus, message = ''): void {
@@ -166,7 +167,8 @@ export class Autosaver {
 function statusAfter(error: unknown): SaveStatus {
   const code = error instanceof ApiError ? error.status : 0
   if (code === 401) return 'signed-out'
-  if (code === 403 || code === 404) return 'no-access'
+  if (code === 403) return 'read-only'
+  if (code === 404) return 'no-access'
   if (code === 409) return 'conflict'
   const isTemporary = code === 0 || code === 408 || code === 429 || code >= 500
   return isTemporary ? 'retrying' : 'rejected'

@@ -1,7 +1,7 @@
 import { EditorContent, useEditor } from '@tiptap/react'
 import { ArrowLeft, UserPlus } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useAutosave } from '../hooks/useAutosave'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { useSaveBeforeLeaving } from '../hooks/useSaveBeforeLeaving'
@@ -11,11 +11,18 @@ import { Button } from './Button'
 import { LeaveDialog } from './LeaveDialog'
 import { RoleBadge } from './RoleBadge'
 import { SaveIndicator } from './SaveIndicator'
+import { SaveProblem } from './SaveProblem'
 import { ShareDialog } from './ShareDialog'
 import { TitleField } from './TitleField'
 import { Toolbar } from './Toolbar'
 
-export function DocumentEditor({ document }: { document: DocumentDetail }) {
+interface DocumentEditorProps {
+  document: DocumentDetail
+  onReload: () => void
+}
+
+export function DocumentEditor({ document, onReload }: DocumentEditorProps) {
+  const navigate = useNavigate()
   const canEdit = document.my_role !== 'viewer'
   const [title, setTitle] = useState(document.title)
   const { state: saveState, saverRef } = useAutosave(document.id, document.version)
@@ -40,6 +47,16 @@ export function DocumentEditor({ document }: { document: DocumentDetail }) {
   function changeTitle(next: string) {
     setTitle(next)
     saverRef.current?.change({ title: next })
+  }
+
+  function openCopy(copyId: string) {
+    saverRef.current?.discard()
+    void navigate(`/documents/${copyId}`)
+  }
+
+  function loadLatest() {
+    saverRef.current?.discard()
+    onReload()
   }
 
   return (
@@ -80,6 +97,12 @@ export function DocumentEditor({ document }: { document: DocumentDetail }) {
             <Toolbar editor={editor} />
           </div>
         )}
+        <SaveProblem
+          state={saveState}
+          getMyVersion={() => ({ title, content: editor.getJSON() })}
+          onCopied={openCopy}
+          onLoadLatest={loadLatest}
+        />
       </header>
 
       <main className="mx-auto max-w-[52rem] sm:px-6 sm:py-8">

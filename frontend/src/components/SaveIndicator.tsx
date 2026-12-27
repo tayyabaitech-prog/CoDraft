@@ -8,6 +8,7 @@ const LABELS: Record<SaveStatus, string> = {
   rejected: 'Not saved',
   'signed-out': 'Not saved, login needed',
   conflict: 'Conflict',
+  'read-only': 'Not saved',
   'no-access': 'Not saved',
 }
 
