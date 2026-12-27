@@ -17,6 +17,12 @@ in [ai-log.md](ai-log.md).
    same moment could fail. The next prompt asked for a fix with a test. The Phase 4 report mentioned a
    possible false conflict on slow connections, and that was fixed next.
 
+## Where AI sped up the work
+
+- Writing the backend with its tests: by the commit times, from first setup to a tested API took minutes.
+- Covering many cases: every role against every action, broken files, and failures during a save.
+- Repeating the two-user browser checks locally and on the live site after changes.
+
 ## How the output was checked
 
 - Backend tests covering the full access matrix, simultaneous saves, imports and rejected content. The

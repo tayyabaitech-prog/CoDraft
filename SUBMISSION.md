@@ -5,6 +5,16 @@
 - **Drive folder:** https://drive.google.com/drive/folders/1vDGRC99--V0mEMwUf7hE77AxDv9KUvJ-?usp=drive_link
 - **Video:** https://drive.google.com/file/d/1VNmUVMIaTNLt9gAm2XXtf_bUAbNRrcRo/view?usp=drive_link (24-second product video)
 
+## What is included
+
+- `CoDraft-source.zip`: the full source code, backend and frontend, with tests and the Dockerfile
+- `README.md`: setup and run instructions, supported file types, tests, deployment
+- `docs/ARCHITECTURE.md`: architecture note, priorities, tradeoffs and deliberate cuts
+- `docs/AI_WORKFLOW.md`: AI workflow note, with the build log in `docs/ai-log.md` and the plan in `docs/PLAN.md`
+- `docs/screenshots/`: seven screenshots of the main screens
+- `VIDEO_URL.txt` and `brag.mp4`: a 24-second product video. It is shorter than the 3-5 minutes asked for. The key decisions, cuts and AI use it doesn't cover are in the two notes above.
+- `SUBMISSION.md`: this file
+
 ## Demo accounts
 
 All use the password `demo1234`, and the login page has a button for each.
