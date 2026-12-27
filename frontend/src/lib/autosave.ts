@@ -1,5 +1,6 @@
 import { ApiError } from '../api/client'
 import type { Draft } from '../types'
+import { isSameDraft } from './draft'
 
 export type SaveStatus =
   | 'saved'
@@ -21,6 +22,7 @@ export interface SaveState {
 interface AutosaverOptions {
   version: number
   save: (baseVersion: number, draft: Draft) => Promise<{ version: number }>
+  loadLatest: () => Promise<Required<Draft> & { version: number }>
   onStateChange: (state: SaveState) => void
 }
 
@@ -40,6 +42,8 @@ export class Autosaver {
   private version: number
   private state = INITIAL_SAVE_STATE
   private pending: Draft = {}
+  /** Sent without getting an answer, so the server may or may not have stored them. */
+  private unconfirmed: Draft[] = []
   private waitingSince = 0
   private inFlight: Promise<void> | null = null
   private timer: ReturnType<typeof setTimeout> | undefined
@@ -133,15 +137,41 @@ export class Autosaver {
     const draft = this.pending
     this.pending = {}
     this.setState('saving')
-    this.inFlight = this.options.save(this.version, draft).then(
+    this.inFlight = this.save(draft).then(
       ({ version }) => this.handleSaved(version),
       (error: unknown) => this.handleFailure(error, draft),
     )
   }
 
+  private async save(draft: Draft): Promise<{ version: number }> {
+    try {
+      return await this.options.save(this.version, draft)
+    } catch (error) {
+      const status = statusAfter(error)
+      if (status === 'retrying') this.unconfirmed.push(draft)
+      if (status !== 'conflict' || !(await this.adoptOwnSave())) throw error
+      return this.save(draft)
+    }
+  }
+
+  /** A conflict can be our own earlier save whose answer got lost. If so, continue from it. */
+  private async adoptOwnSave(): Promise<boolean> {
+    if (this.unconfirmed.length === 0) return false
+    const latest = await this.options.loadLatest()
+    const isOurs =
+      latest.version === this.version + 1 &&
+      this.unconfirmed.some((draft) => isSameDraft(draft, latest))
+    if (isOurs) {
+      this.version = latest.version
+      this.unconfirmed = []
+    }
+    return isOurs
+  }
+
   private handleSaved(version: number): void {
     this.inFlight = null
     this.version = version
+    this.unconfirmed = []
     this.failures = 0
     if (!this.hasPending()) return this.setState('saved')
     if (this.disposed) return this.send()

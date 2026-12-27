@@ -14,13 +14,16 @@ function text(value: string): Draft {
   return { content: { type: 'doc', content: [{ type: 'text', text: value }] } }
 }
 
+const EMPTY = { content: { type: 'doc' } }
+
 /** An autosaver connected to a fake server whose answers the test controls. */
-function setUp(version = 1) {
+function setUp(version = 1, latest = { version: 99, title: 'Theirs', ...EMPTY }) {
   const requests: Request[] = []
   const states: SaveState[] = []
   const saver = new Autosaver({
     version,
     onStateChange: (state) => states.push(state),
+    loadLatest: () => Promise.resolve(latest),
     save: (baseVersion, draft) =>
       new Promise((resolve, reject) => {
         requests.push({
@@ -176,6 +179,36 @@ describe('problems that pass', () => {
     await wait(SAVE_DELAY_MS)
     await requests[1].succeed()
     expect(status()).toBe('saved')
+  })
+})
+
+describe('a save whose answer got lost', () => {
+  async function loseAnswerThenConflict(latest: { version: number; title: string }) {
+    const test = setUp(1, { ...EMPTY, ...latest })
+    test.saver.change({ title: 'My  title ' })
+    await wait(SAVE_DELAY_MS)
+    await test.requests[0].fail(0)
+    test.saver.change({ title: 'Typed since' })
+    await wait(RETRY_DELAYS_MS[0])
+    await test.requests[1].fail(409)
+    return test
+  }
+
+  it('is recognised as our own, and saving continues from it', async () => {
+    const { requests, status } = await loseAnswerThenConflict({ version: 2, title: 'My title' })
+    expect(requests[2]).toMatchObject({ baseVersion: 2, draft: { title: 'Typed since' } })
+    await requests[2].succeed()
+    expect(status()).toBe('saved')
+  })
+
+  it.each([
+    ['different content', { version: 2, title: 'Theirs' }],
+    ['a later version', { version: 3, title: 'My title' }],
+  ])('is a real conflict when the server has %s', async (_case, latest) => {
+    const { saver, requests, status } = await loseAnswerThenConflict(latest)
+    expect(status()).toBe('conflict')
+    expect(requests).toHaveLength(2)
+    expect(saver.pendingDraft).toEqual({ title: 'Typed since' })
   })
 })
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { saveDocument } from '../api'
+import { getDocument, saveDocument } from '../api'
 import { Autosaver, INITIAL_SAVE_STATE } from '../lib/autosave'
 import { getSession, subscribeToSession } from '../lib/session'
 
@@ -12,6 +12,7 @@ export function useAutosave(documentId: string, initialVersion: number) {
     const saver = new Autosaver({
       version: initialVersion,
       save: (baseVersion, draft) => saveDocument(documentId, baseVersion, draft),
+      loadLatest: () => getDocument(documentId),
       onStateChange: setState,
     })
     saverRef.current = saver
