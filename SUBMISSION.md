@@ -2,8 +2,8 @@
 
 - **Live site:** https://codraft-production-b305c366.up.railway.app
 - **Source code:** https://github.com/tayyabaitech-prog/CoDraft
-- **Drive folder:** TODO add link
-- **Video:** TODO add link (also in `VIDEO_URL.txt`)
+- **Drive folder:** https://drive.google.com/drive/folders/1vDGRC99--V0mEMwUf7hE77AxDv9KUvJ-?usp=drive_link
+- **Video:** https://drive.google.com/file/d/1VNmUVMIaTNLt9gAm2XXtf_bUAbNRrcRo/view?usp=drive_link (24-second product video)
 
 ## Demo accounts
 
