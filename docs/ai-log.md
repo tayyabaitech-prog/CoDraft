@@ -26,3 +26,14 @@ Real entries only, written during the build. Tool: Claude Code (Opus 5.6).
 - **Design choice:** only files listed at startup can be served, so a crafted path has nothing to escape to.
 - **Changed after own review:** SQL errors would have logged document text and password hashes, so parameters are now hidden in them. The image also defaults to production mode, so a forgotten `ENVIRONMENT` variable can't enable the development secret.
 - **Checked:** secret scan of all git history found only demo, test and development placeholders.
+
+## 27 Dec 2026, Phase 3: frontend
+
+- **Asked:** login, dashboard, editor with autosave, sharing, conflict and failure handling, then a phone and accessibility pass, with a commit after each step.
+- **Produced:** the full interface. Autosave is a plain class with 18 unit tests, separate from React.
+- **Checked in a real browser:** scripted Chrome runs against the real backend covered formatting and refresh, two users in two tabs, conflict, downgrade, revoke, offline and expired login.
+- **Bug found in the browser:** closing a dialog did not return keyboard focus to the button that opened it, because React removed the dialog before it could close. Fixed.
+- **Changed:** the first conflict message said "Someone else changed this document". That is wrong when the other tab is your own, so it now says it was changed somewhere else.
+- **Changed:** access problems were one state at first. They were split into "view only" and "no access" because the user can still load the latest version in the first case only.
+- **Design choice:** TipTap extensions for quotes, code, links and strikethrough are switched off, so the editor can never produce content the backend rejects.
+- **Design choice:** an expired login opens a dialog over the page instead of redirecting, so unsaved text is kept.
