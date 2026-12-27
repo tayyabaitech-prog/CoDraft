@@ -41,5 +41,5 @@ Real entries only, written during the build. Tool: Claude Code (Opus 5.6).
 ## 27 Dec 2026, Phase 4: live site
 
 - **Asked:** check the deployed site against section 12 of the plan and fix what turns up.
-- **Checked:** the scripted Chrome runs were repeated against the live Railway URL, plus imports of `.txt`, `.docx` and a refused `.pdf`. The test documents were deleted afterwards.
+- **Checked:** the scripted Chrome runs were repeated against the live Railway URL, plus imports of `.txt`, `.docx` and a refused `.pdf`. The runs left some test documents in the demo accounts.
 - **Problem found:** the server sent about 750 KB of JavaScript uncompressed. Fixed with compression middleware and a test.
