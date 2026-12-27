@@ -1,7 +1,7 @@
 # CoDraft submission
 
 - **Live site:** https://codraft-production-b305c366.up.railway.app
-- **Source code:** https://github.com/tyyb4456/CoDraft
+- **Source code:** https://github.com/tayyabaitech-prog/CoDraft
 - **Drive folder:** TODO add link
 - **Video:** TODO add link (also in `VIDEO_URL.txt`)
 
